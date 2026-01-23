@@ -1,7 +1,7 @@
-package com.example.escola.controller; // Correção aqui
+package com.example.escola.controller;
 
-import com.example.escola.model.Curso; // Correção no import
-import com.example.escola.repository.CursoRepository; // Correção no import
+import com.example.escola.model.Curso;
+import com.example.escola.repository.CursoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -27,4 +27,4 @@ public class CursoController {
 
     @DeleteMapping("/{id}")
     public void deletar(@PathVariable Long id) { repository.deleteById(id); }
-}   
+}

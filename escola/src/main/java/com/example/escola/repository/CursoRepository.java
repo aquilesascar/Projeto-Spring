@@ -1,6 +1,6 @@
-package com.example.escola.repository; // Correção aqui
+package com.example.escola.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.example.escola.model.Curso; // Correção no import
+import com.example.escola.model.Curso;
 
 public interface CursoRepository extends JpaRepository<Curso, Long> {}

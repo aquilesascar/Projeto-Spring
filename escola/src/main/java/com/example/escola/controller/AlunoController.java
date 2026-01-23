@@ -1,11 +1,10 @@
-package com.example.escola.controller; // Correção aqui
+package com.example.escola.controller;
 
-import java.util.List;
+import com.example.escola.model.Aluno;
+import com.example.escola.repository.AlunoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*; // Simplifica os imports
-
-import com.example.escola.model.Aluno; // Correção no import
-import com.example.escola.repository.AlunoRepository; // Correção no import
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/alunos")

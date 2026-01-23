@@ -1,12 +1,6 @@
 package com.example.escola.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "alunos")
@@ -18,7 +12,7 @@ public class Aluno {
     private String nome;
     private String email;
 
-    @ManyToOne // Muitos alunos podem pertencer a um curso
+    @ManyToOne
     @JoinColumn(name = "curso_id")
     private Curso curso;
 

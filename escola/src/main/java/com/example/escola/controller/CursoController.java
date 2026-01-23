@@ -1,7 +1,7 @@
-package com.exemplo.escola.controller;
+package com.example.escola.controller; // Correção aqui
 
-import com.exemplo.escola.model.Curso;
-import com.exemplo.escola.repository.CursoRepository;
+import com.example.escola.model.Curso; // Correção no import
+import com.example.escola.repository.CursoRepository; // Correção no import
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;

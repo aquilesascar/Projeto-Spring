@@ -1,4 +1,4 @@
-package com.exemplo.escola.model;
+package com.example.escola.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

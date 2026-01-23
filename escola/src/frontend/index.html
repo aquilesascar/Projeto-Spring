@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Escolar Local</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; padding: 20px; gap: 40px; background-color: #f4f4f4; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 45%; }
+        h2 { color: #333; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        input, select, button { width: 100%; padding: 10px; margin: 5px 0; box-sizing: border-box; }
+        button { cursor: pointer; background-color: #007bff; color: white; border: none; font-weight: bold; }
+        button:hover { background-color: #0056b3; }
+        .btn-delete { background-color: #dc3545; width: auto; padding: 5px 10px; }
+        .btn-edit { background-color: #ffc107; color: #000; width: auto; padding: 5px 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>📚 Cursos</h2>
+        <input type="hidden" id="idCurso">
+        <input type="text" id="nomeCurso" placeholder="Nome do Curso (Ex: Computação)">
+        <button onclick="salvarCurso()">Salvar Curso</button>
+        <button onclick="limparFormCurso()" style="background-color: #6c757d;">Novo / Cancelar</button>
+        
+        <table>
+            <thead><tr><th>ID</th><th>Nome</th><th>Ações</th></tr></thead>
+            <tbody id="listaCursos"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>🎓 Alunos</h2>
+        <input type="hidden" id="idAluno">
+        <input type="text" id="nomeAluno" placeholder="Nome do Aluno">
+        <input type="email" id="emailAluno" placeholder="Email do Aluno">
+        <select id="selectCursoAluno">
+            <option value="">Selecione um Curso...</option>
+        </select>
+        
+        <button onclick="salvarAluno()">Salvar Aluno</button>
+        <button onclick="limparFormAluno()" style="background-color: #6c757d;">Novo / Cancelar</button>
+
+        <table>
+            <thead><tr><th>Nome</th><th>Curso</th><th>Ações</th></tr></thead>
+            <tbody id="listaAlunos"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const API = "http://localhost:8080"; // Endereço do seu Java
+
+        // --- FUNÇÕES DE CURSO ---
+        async function carregarCursos() {
+            try {
+                const res = await fetch(`${API}/cursos`);
+                const cursos = await res.json();
+                
+                // Preenche tabela
+                document.getElementById('listaCursos').innerHTML = cursos.map(c => `
+                    <tr>
+                        <td>${c.id}</td>
+                        <td>${c.nome}</td>
+                        <td>
+                            <button class="btn-edit" onclick="editarCurso(${c.id}, '${c.nome}')">Editar</button>
+                            <button class="btn-delete" onclick="deletarCurso(${c.id})">X</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Preenche o Select de Alunos
+                document.getElementById('selectCursoAluno').innerHTML = '<option value="">Selecione um Curso...</option>' + 
+                    cursos.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+            } catch (e) { console.error("Erro ao conectar com Java:", e); }
+        }
+
+        async function salvarCurso() {
+            const id = document.getElementById('idCurso').value;
+            const nome = document.getElementById('nomeCurso').value;
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${API}/cursos/${id}` : `${API}/cursos`;
+
+            await fetch(url, {
+                method: method,
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ nome })
+            });
+            limparFormCurso();
+            carregarCursos();
+            carregarAlunos();
+        }
+
+        async function deletarCurso(id) {
+            if(confirm('Deseja excluir?')) {
+                await fetch(`${API}/cursos/${id}`, { method: 'DELETE' });
+                carregarCursos();
+                carregarAlunos();
+            }
+        }
+
+        function editarCurso(id, nome) {
+            document.getElementById('idCurso').value = id;
+            document.getElementById('nomeCurso').value = nome;
+        }
+
+        function limparFormCurso() {
+            document.getElementById('idCurso').value = '';
+            document.getElementById('nomeCurso').value = '';
+        }
+
+        // --- FUNÇÕES DE ALUNO ---
+        async function carregarAlunos() {
+            const res = await fetch(`${API}/alunos`);
+            const alunos = await res.json();
+            
+            document.getElementById('listaAlunos').innerHTML = alunos.map(a => `
+                <tr>
+                    <td>${a.nome}<br><small>${a.email}</small></td>
+                    <td>${a.curso ? a.curso.nome : 'Sem Curso'}</td>
+                    <td>
+                        <button class="btn-edit" onclick="editarAluno('${a.id}', '${a.nome}', '${a.email}', '${a.curso?.id}')">Editar</button>
+                        <button class="btn-delete" onclick="deletarAluno(${a.id})">X</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function salvarAluno() {
+            const id = document.getElementById('idAluno').value;
+            const nome = document.getElementById('nomeAluno').value;
+            const email = document.getElementById('emailAluno').value;
+            const cursoId = document.getElementById('selectCursoAluno').value;
+
+            if (!cursoId) return alert('Selecione um curso!');
+
+            const aluno = { nome, email, curso: { id: cursoId } };
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${API}/alunos/${id}` : `${API}/alunos`;
+
+            await fetch(url, {
+                method: method,
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(aluno)
+            });
+            limparFormAluno();
+            carregarAlunos();
+        }
+
+        async function deletarAluno(id) {
+            if(confirm('Excluir aluno?')) {
+                await fetch(`${API}/alunos/${id}`, { method: 'DELETE' });
+                carregarAlunos();
+            }
+        }
+
+        function editarAluno(id, nome, email, cursoId) {
+            document.getElementById('idAluno').value = id;
+            document.getElementById('nomeAluno').value = nome;
+            document.getElementById('emailAluno').value = email;
+            document.getElementById('selectCursoAluno').value = cursoId;
+        }
+
+        function limparFormAluno() {
+            document.getElementById('idAluno').value = '';
+            document.getElementById('nomeAluno').value = '';
+            document.getElementById('emailAluno').value = '';
+            document.getElementById('selectCursoAluno').value = '';
+        }
+
+        // Iniciar
+        carregarCursos();
+        carregarAlunos();
+    </script>
+</body>
+</html>

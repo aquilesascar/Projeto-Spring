@@ -1,67 +1,75 @@
-# Sistema de Gestão Escolar (Spring Boot + Frontend Simples)
+# Sistema de Gestão Escolar (Spring Boot + HTML/JS)
 
-Este é um projeto Fullstack desenvolvido como atividade acadêmica. O sistema permite o gerenciamento de **Cursos** e **Alunos**, com um Backend robusto em Java Spring Boot e um Frontend leve em HTML/JS puro.
+Projeto acadêmico fullstack para cadastrar cursos e alunos. O backend é uma API REST em Java com Spring Boot e Spring Data JPA; o frontend é uma única página HTML com JavaScript puro que consome a API via `fetch`.
 
-## 🚀 Tecnologias Utilizadas
+## Funcionalidades
 
-### Backend
-* **Java 17**: Linguagem de programação.
-* **Spring Boot 3.4.1**: Framework para criação da API REST.
-* **Spring Data JPA**: Para persistência de dados.
-* **H2 Database**: Banco de dados em memória/local (não requer instalação).
-* **Maven**: Gerenciador de dependências.
+- CRUD de **cursos** (nome)
+- CRUD de **alunos** (nome, e-mail e curso), com relacionamento `@ManyToOne` aluno → curso
+- Página web com formulários e listagens para as duas entidades, incluindo edição e exclusão
+- CORS liberado nos controllers para o frontend local acessar a API
 
-### Frontend
-* **HTML5 & CSS3**: Estrutura e estilo simples.
-* **JavaScript (Vanilla)**: Consumo da API via `fetch`.
+## Tecnologias
 
-## ⚙️ Funcionalidades
+- Java 17
+- Spring Boot 3.4.1 (Web, Data JPA, DevTools)
+- Banco H2
+- Maven (com Maven Wrapper)
+- HTML, CSS e JavaScript (Fetch API)
 
-O sistema possui um CRUD (Criar, Ler, Atualizar, Deletar) completo para:
-1.  **Cursos**: Cadastro de disciplinas (ex: Matemática, História).
-2.  **Alunos**: Cadastro de estudantes vinculados a um Curso existente.
+## Endpoints
 
-## 🛠️ Como Executar o Projeto
+Base: `http://localhost:8080`
 
-### Pré-requisitos
-* Java JDK 17 ou superior instalado.
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/cursos` | Lista os cursos |
+| POST | `/cursos` | Cria um curso |
+| PUT | `/cursos/{id}` | Atualiza um curso |
+| DELETE | `/cursos/{id}` | Remove um curso |
+| GET | `/alunos` | Lista os alunos |
+| POST | `/alunos` | Cadastra um aluno |
+| PUT | `/alunos/{id}` | Atualiza um aluno |
+| DELETE | `/alunos/{id}` | Remove um aluno |
 
-### Passo 1: Executar o Backend (API)
+Exemplo de corpo para `POST /alunos`:
 
-1.  Abra o terminal na pasta raiz do projeto (`escola`).
-2.  Execute o comando abaixo (Windows):
-    ```powershell
-    .\mvnw.cmd spring-boot:run
-    ```
-    *Ou se estiver no Linux/Mac:* `./mvnw spring-boot:run`
-3.  Aguarde a mensagem `Started EscolaApplication` no terminal.
-4.  O servidor estará rodando em: `http://localhost:8080`
+```json
+{ "nome": "Maria", "email": "maria@exemplo.com", "curso": { "id": 1 } }
+```
 
-### Passo 2: Executar o Frontend
+## Estrutura do projeto
 
-1.  Navegue até a pasta `src/frontend`.
-2.  Abra o arquivo `index.html` em qualquer navegador moderno (Chrome, Edge, Firefox).
-3.  O sistema se conectará automaticamente ao Backend local.
+```
+escola/
+├── pom.xml
+├── mvnw / mvnw.cmd
+└── src/
+    ├── frontend/index.html                 # interface web
+    └── main/java/com/example/escola/
+        ├── EscolaApplication.java          # classe principal
+        ├── controller/                     # AlunoController, CursoController
+        ├── model/                          # Aluno, Curso (entidades JPA)
+        └── repository/                     # interfaces JpaRepository
+```
 
-## 📚 Documentação da API
+## Como executar
 
-A aplicação expõe os seguintes endpoints REST:
+Pré-requisito: JDK 17 ou superior.
 
-| Método | Endpoint  | Descrição |
-| :--- | :--- | :--- |
-| `GET` | `/cursos` | Lista todos os cursos |
-| `POST` | `/cursos` | Cria um novo curso |
-| `PUT` | `/cursos/{id}` | Atualiza um curso |
-| `DELETE`| `/cursos/{id}` | Remove um curso |
-| `GET` | `/alunos` | Lista todos os alunos |
-| `POST` | `/alunos` | Matricula um aluno |
-| `PUT` | `/alunos/{id}` | Atualiza dados do aluno |
-| `DELETE`| `/alunos/{id}` | Remove um aluno |
+1. Inicie a API a partir da pasta `escola`:
 
-## 📦 Estrutura do Banco de Dados
+   ```bash
+   ./mvnw spring-boot:run        # Linux/macOS
+   .\mvnw.cmd spring-boot:run    # Windows
+   ```
 
-O projeto utiliza o banco H2 configurado para salvar dados localmente na pasta `./data/escola_db`.
-Para resetar o banco de dados, basta apagar a pasta `data` na raiz do projeto.
+   A API sobe em `http://localhost:8080`.
 
----
-Desenvolvido para fins educacionais.
+2. Abra `escola/src/frontend/index.html` no navegador. A página usa `http://localhost:8080` como endereço da API.
+
+Observação: o repositório não inclui um `application.properties` em `src/main/resources`, então a aplicação usa a configuração padrão do Spring Boot para o H2 (banco em memória). Os dados são perdidos quando a aplicação é encerrada.
+
+## Autor
+
+Aquiles Ascar: projeto acadêmico.
